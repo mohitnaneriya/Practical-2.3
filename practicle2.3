@@ -1,0 +1,276 @@
+import java.sql.*;
+import java.util.*;
+
+// ================== MODEL CLASSES ==================
+
+class Student {
+    int studentID;
+    String name;
+    String department;
+    int marks;
+
+    public Student(int studentID, String name, String department, int marks) {
+        this.studentID = studentID;
+        this.name = name;
+        this.department = department;
+        this.marks = marks;
+    }
+}
+
+// ================== CONTROLLER CLASS (STUDENT JDBC) ==================
+
+class StudentController {
+
+    private Connection getConnection() throws Exception {
+        return DriverManager.getConnection(
+                "jdbc:mysql://localhost:3306/testdb",
+                "root",
+                "root"
+        );
+    }
+
+    // Add Student
+    public void addStudent(Student s) {
+        try {
+            Connection con = getConnection();
+            PreparedStatement pst = con.prepareStatement(
+                    "INSERT INTO Student VALUES(?,?,?,?)");
+
+            pst.setInt(1, s.studentID);
+            pst.setString(2, s.name);
+            pst.setString(3, s.department);
+            pst.setInt(4, s.marks);
+
+            pst.executeUpdate();
+            System.out.println("Student Added Successfully!");
+            con.close();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    // View all students
+    public void viewStudents() {
+        try {
+            Connection con = getConnection();
+            Statement st = con.createStatement();
+            ResultSet rs = st.executeQuery("SELECT * FROM Student");
+
+            while (rs.next()) {
+                System.out.println(
+                        rs.getInt(1) + " | " +
+                        rs.getString(2) + " | " +
+                        rs.getString(3) + " | " +
+                        rs.getInt(4)
+                );
+            }
+            con.close();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    // Update Student Marks
+    public void updateStudent(int id, int marks) {
+        try {
+            Connection con = getConnection();
+            PreparedStatement pst = con.prepareStatement(
+                    "UPDATE Student SET Marks=? WHERE StudentID=?");
+
+            pst.setInt(1, marks);
+            pst.setInt(2, id);
+            pst.executeUpdate();
+
+            System.out.println("Student Updated!");
+            con.close();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    // Delete Student
+    public void deleteStudent(int id) {
+        try {
+            Connection con = getConnection();
+            PreparedStatement pst = con.prepareStatement(
+                    "DELETE FROM Student WHERE StudentID=?");
+
+            pst.setInt(1, id);
+            pst.executeUpdate();
+
+            System.out.println("Student Deleted!");
+            con.close();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+}
+
+
+// ================== MAIN PROGRAM ==================
+
+public class Main {
+
+    public static void main(String[] args) {
+
+        System.out.println("=== PART A: JDBC FETCH EMPLOYEE ===");
+
+        // PART A : FETCH EMPLOYEE DATA
+        try {
+            Connection con = DriverManager.getConnection(
+                    "jdbc:mysql://localhost:3306/testdb", "root", "root");
+
+            Statement st = con.createStatement();
+            ResultSet rs = st.executeQuery("SELECT * FROM Employee");
+
+            while (rs.next()) {
+                System.out.println(
+                        rs.getInt("EmpID") + " | " +
+                        rs.getString("Name") + " | " +
+                        rs.getDouble("Salary")
+                );
+            }
+
+            con.close();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+
+
+        // ================= PART B : CRUD ON PRODUCT TABLE =================
+        System.out.println("\n=== PART B: PRODUCT CRUD MENU ===");
+
+        Scanner sc = new Scanner(System.in);
+
+        while (true) {
+            System.out.println("\n1. Insert Product");
+            System.out.println("2. View Products");
+            System.out.println("3. Update Product Price");
+            System.out.println("4. Delete Product");
+            System.out.println("5. Go to Student MVC App");
+            System.out.print("Enter choice: ");
+            int ch = sc.nextInt();
+
+            try {
+                Connection con = DriverManager.getConnection(
+                        "jdbc:mysql://localhost:3306/testdb",
+                        "root",
+                        "root"
+                );
+
+                if (ch == 1) {
+                    PreparedStatement pst = con.prepareStatement(
+                            "INSERT INTO Product VALUES(?,?,?,?)");
+
+                    System.out.print("Enter ID: ");
+                    pst.setInt(1, sc.nextInt());
+                    sc.nextLine();
+                    System.out.print("Enter Name: ");
+                    pst.setString(2, sc.nextLine());
+                    System.out.print("Enter Price: ");
+                    pst.setDouble(3, sc.nextDouble());
+                    System.out.print("Enter Quantity: ");
+                    pst.setInt(4, sc.nextInt());
+
+                    pst.executeUpdate();
+                    System.out.println("Product Inserted!");
+
+                } else if (ch == 2) {
+                    Statement st = con.createStatement();
+                    ResultSet rs = st.executeQuery("SELECT * FROM Product");
+
+                    while (rs.next()) {
+                        System.out.println(
+                                rs.getInt(1) + " | " +
+                                rs.getString(2) + " | " +
+                                rs.getDouble(3) + " | " +
+                                rs.getInt(4)
+                        );
+                    }
+
+                } else if (ch == 3) {
+                    PreparedStatement pst = con.prepareStatement(
+                            "UPDATE Product SET Price=? WHERE ProductID=?");
+
+                    System.out.print("Enter ID: ");
+                    pst.setInt(2, sc.nextInt());
+                    System.out.print("Enter New Price: ");
+                    pst.setDouble(1, sc.nextDouble());
+
+                    pst.executeUpdate();
+                    System.out.println("Product Updated!");
+
+                } else if (ch == 4) {
+                    PreparedStatement pst = con.prepareStatement(
+                            "DELETE FROM Product WHERE ProductID=?");
+
+                    System.out.print("Enter ID: ");
+                    pst.setInt(1, sc.nextInt());
+
+                    pst.executeUpdate();
+                    System.out.println("Product Deleted!");
+
+                } else if (ch == 5) {
+                    break;
+                }
+
+                con.close();
+
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+
+
+
+
+        // ================== PART C : STUDENT MVC APP ==================
+        System.out.println("\n=== PART C: STUDENT MVC APPLICATION ===");
+
+        StudentController controller = new StudentController();
+
+        while (true) {
+            System.out.println("\n1. Add Student");
+            System.out.println("2. View Students");
+            System.out.println("3. Update Marks");
+            System.out.println("4. Delete Student");
+            System.out.println("5. Exit");
+            System.out.print("Enter choice: ");
+            int c = sc.nextInt();
+
+            if (c == 1) {
+                System.out.print("ID: ");
+                int id = sc.nextInt();
+                sc.nextLine();
+                System.out.print("Name: ");
+                String name = sc.nextLine();
+                System.out.print("Department: ");
+                String dept = sc.nextLine();
+                System.out.print("Marks: ");
+                int marks = sc.nextInt();
+
+                controller.addStudent(new Student(id, name, dept, marks));
+
+            } else if (c == 2) {
+                controller.viewStudents();
+
+            } else if (c == 3) {
+                System.out.print("Enter ID: ");
+                int id = sc.nextInt();
+                System.out.print("New Marks: ");
+                int m = sc.nextInt();
+                controller.updateStudent(id, m);
+
+            } else if (c == 4) {
+                System.out.print("Enter ID: ");
+                int id = sc.nextInt();
+                controller.deleteStudent(id);
+
+            } else if (c == 5) {
+                System.out.println("Exiting...");
+                break;
+            }
+        }
+    }
+}
